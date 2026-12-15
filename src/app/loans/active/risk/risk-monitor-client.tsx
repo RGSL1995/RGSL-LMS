@@ -1002,8 +1002,8 @@ export function RiskMonitorClient({
         </CardHeader>
 
         <CardContent className="p-0">
-          <div className="overflow-hidden">
-            <table className="w-full table-fixed text-xs text-left border-collapse">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[920px] table-fixed text-xs text-left border-collapse">
               <thead>
                 <tr className="bg-muted/80 border-b border-border text-[11px] font-bold text-foreground uppercase tracking-wider">
                   <th className="w-[22%] p-3 border-r font-bold">Borrower & Facility</th>
@@ -1259,10 +1259,10 @@ export function RiskMonitorClient({
 
       {/* ADD MANUAL LAS POSITION MODAL */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-card border rounded-xl shadow-2xl max-w-2xl w-full p-6 space-y-4 text-foreground animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+          <div className="bg-card border rounded-xl shadow-2xl max-w-2xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden text-foreground animate-in fade-in zoom-in-95">
             {/* Modal Header */}
-            <div className="flex items-center justify-between border-b pb-3">
+            <div className="flex shrink-0 items-center justify-between border-b px-4 py-3 sm:px-6 sm:py-4">
               <div>
                 <h3 className="text-sm font-bold flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
                   <Plus className="size-4" />
@@ -1281,6 +1281,7 @@ export function RiskMonitorClient({
               </button>
             </div>
 
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
             {/* Live Calculation Preview Banner */}
             <div className="p-3 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs space-y-1.5">
               <div className="flex items-center justify-between font-bold text-indigo-950 dark:text-indigo-200">
@@ -1730,7 +1731,7 @@ export function RiskMonitorClient({
               </div>
 
               {/* Remarks */}
-              <div className="space-y-1">
+              <div className="space-y-1 sm:col-span-2">
                 <label className="font-semibold text-muted-foreground">Remarks / Monitoring Notes</label>
                 <Input
                   value={draft.remarks}
@@ -1740,9 +1741,10 @@ export function RiskMonitorClient({
                 />
               </div>
             </div>
+            </div>
 
             {/* Modal Footer */}
-            <div className="flex items-center justify-end gap-2 border-t pt-3">
+            <div className="flex shrink-0 items-center justify-end gap-2 border-t bg-card px-4 py-3 sm:px-6">
               <Button
                 type="button"
                 variant="outline"
@@ -1769,8 +1771,8 @@ export function RiskMonitorClient({
 
       {/* QUICK PRICE UPDATE & STRESS SIMULATOR MODAL */}
       {quickPricePosition && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-card border rounded-xl shadow-2xl max-w-md w-full p-5 space-y-4 text-foreground animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+          <div className="bg-card border rounded-xl shadow-2xl max-w-md w-full max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto p-4 sm:p-5 space-y-4 text-foreground animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b pb-2.5">
               <div>
                 <h3 className="text-sm font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
