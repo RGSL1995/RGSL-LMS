@@ -295,6 +295,14 @@ export async function getManualLASPositions(): Promise<{ positions: ManualLASPos
         .select("*")
         .order("created_at", { ascending: false });
 
+      if (error && error.code === "42501") {
+        const localData = readLocalStore();
+        return {
+          positions: localData.map(computeManualPositionMetrics),
+          error: "Supabase permission denied for manual_las_risk_positions. Run GRANT ALL ON TABLE public.manual_las_risk_positions TO anon, authenticated; in Supabase SQL Editor.",
+        };
+      }
+
       if (!error && Array.isArray(data) && data.length > 0) {
         // Keep legacy/local positions that have not yet been migrated to the
         // database. A non-empty DB result must not hide those records.
@@ -376,24 +384,30 @@ export async function addManualLASPositionAction(
     };
 
     // Save to DB if table exists
-    try {
-      const { error: insertError } = await supabase.from("manual_las_risk_positions").insert(record);
-      if (insertError && /maturity_date/i.test(insertError.message)) {
+    const { error: insertError } = await supabase.from("manual_las_risk_positions").insert(record);
+    if (insertError) {
+      if (insertError.code === "42501" || /permission denied/i.test(insertError.message)) {
+        return {
+          success: false,
+          error: "Supabase permission denied for manual_las_risk_positions. Run GRANT ALL ON TABLE public.manual_las_risk_positions TO anon, authenticated; in Supabase SQL Editor.",
+        };
+      }
+      if (/maturity_date/i.test(insertError.message)) {
         return { success: false, error: "Apply migration 0055 to save LAS maturity dates." };
       }
-      if (insertError && /outstanding_amount/i.test(insertError.message)) {
+      if (/outstanding_amount/i.test(insertError.message)) {
         return { success: false, error: "Apply migration 0051 to store outstanding and disbursed amounts separately." };
       }
-      if (insertError && /pledged_holdings/i.test(insertError.message)) {
+      if (/pledged_holdings/i.test(insertError.message)) {
         if (pledgedHoldings.length > 1) return { success: false, error: "Apply migration 0050 before saving multiple pledgors and securities." };
         const { pledged_holdings: _pledgedHoldings, ...legacyRecord } = record;
         const { error: legacyInsertError } = await supabase.from("manual_las_risk_positions").insert(legacyRecord);
-        if (legacyInsertError && !/manual_las_risk_positions/i.test(legacyInsertError.message)) throw new Error(legacyInsertError.message);
-      } else if (insertError && !/manual_las_risk_positions/i.test(insertError.message)) {
-        throw new Error(insertError.message);
+        if (legacyInsertError && legacyInsertError.code !== "42P01" && !/schema cache/i.test(legacyInsertError.message)) {
+          return { success: false, error: legacyInsertError.message };
+        }
+      } else if (insertError.code !== "42P01" && !/schema cache/i.test(insertError.message)) {
+        return { success: false, error: insertError.message };
       }
-    } catch {
-      // Ignore if table not yet migrated
     }
 
     // Update local persistent store

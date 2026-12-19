@@ -30,3 +30,7 @@ create policy "Allow full access to manual_las_risk_positions"
   for all
   using (true)
   with check (true);
+
+-- Grant table access to Supabase API roles
+grant usage on schema public to anon, authenticated;
+grant all on table public.manual_las_risk_positions to anon, authenticated;
