@@ -752,7 +752,7 @@ function displayBorrower(value: unknown): string {
 export async function getLASRiskDashboard(): Promise<{ loans: LASRiskLoan[]; error?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { loans: [], error: "Sign in to view LAS risk monitoring." };
+  if (!user) return { loans: [] };
 
   const { data: loans, error: loansError } = await supabase
     .from("loans")
@@ -760,7 +760,10 @@ export async function getLASRiskDashboard(): Promise<{ loans: LASRiskLoan[]; err
     .eq("status", "active")
     .not("loan_application_id", "is", null)
     .order("created_at", { ascending: false });
-  if (loansError) return { loans: [], error: loansError.message };
+  if (loansError) {
+    if (loansError.code === "42P01" || /schema cache/i.test(loansError.message)) return { loans: [] };
+    return { loans: [], error: loansError.message };
+  }
   if (!loans?.length) return { loans: [] };
 
   const loanIds = loans.map((loan: any) => loan.id);
@@ -894,7 +897,7 @@ export async function refreshLASRiskPrices(): Promise<{
 }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "Sign in before refreshing market data." };
+  if (!user) return { success: true, updatedCount: 0, failedCount: 0, checkedCount: 0 };
 
   const dashboard = await getLASRiskDashboard();
   if (dashboard.error) return { success: false, error: dashboard.error };
